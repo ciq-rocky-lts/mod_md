@@ -3,7 +3,7 @@
 
 Name:           mod_md
 Version:        2.4.19
-Release:        1.1%{?dist}
+Release:        1.3%{?dist}
 Summary:        Certificate provisioning using ACME for the Apache HTTP Server
 License:        ASL 2.0
 URL:            https://icing.github.io/mod_md/
@@ -11,6 +11,10 @@ Source0:        https://github.com/icing/mod_md/releases/download/v%{version}/mo
 Patch1:         mod_md-2.0.8-state_dir.patch
 # CVE-2026-29168 - verbatim from Rocky Linux: https://git.rockylinux.org/staging/rpms/mod_md/-/raw/r9/SOURCES/mod_md-2.4.26-CVE-2026-29168.patch
 Patch2: mod_md-2.4.19-CVE-2026-29168.patch
+# CVE-2026-106023 - adapted from github.com: https://github.com/apache/httpd/commit/1b47e95c61fb9cf9b864f352c1d3bef7a2467606.patch (paths re-rooted from modules/md to src)
+Patch3: mod_md-2.4.19-CVE-2026-106023.patch
+# CVE-2025-55753 - adapted from Rocky Linux: https://git.rockylinux.org/staging/rpms/mod_md/-/raw/r9/SOURCES/mod_md-2.4.26-CVE-2025-55753.patch (reduced to its src/md_status.c hunk, byte-identical to Rocky's, which applies to 2.4.19 unchanged; dropped the README.md, src/md_cmd_main.c and src/mod_md_config.c hunks - they raise the default MDRetryDelay 5s->30s and the CLI registry timeout 2s->15s and reject MDRetryDelay 0, behaviour changes that are not part of the integer-overflow fix, and the mod_md_config.c default hunk does not apply to 2.4.19)
+Patch4: mod_md-2.4.19-CVE-2025-55753.patch
 BuildRequires:  make
 BuildRequires:  gcc
 BuildRequires:  pkgconfig, httpd-devel >= 2.4.41, openssl-devel >= 1.1.0, jansson-devel, libcurl-devel, xmlto
@@ -61,6 +65,12 @@ echo "LoadModule md_module modules/mod_md.so" > %{buildroot}%{_httpd_modconfdir}
 %{_mandir}/man1/*
 
 %changelog
+* Tue Dec 15 2026 pmp <packager@ciq.com> - 1:2.4.19-1.3
+- Fix CVE-2025-55753
+
+* Fri Dec 11 2026 pmp <packager@ciq.com> - 1:2.4.19-1.2
+- Fix CVE-2026-106023
+
 * Thu Dec 10 2026 pmp <packager@ciq.com> - 1:2.4.19-1.1
 - Fix CVE-2026-29168
 
